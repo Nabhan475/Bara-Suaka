@@ -18,11 +18,13 @@ public class PlayerMovement : MonoBehaviour
     private bool isGrounded;
 
     private SpriteRenderer spriteRenderer;
+    private Animator animator;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        animator = GetComponent<Animator>();
     }
 
     void Update()
@@ -45,6 +47,16 @@ public class PlayerMovement : MonoBehaviour
         else if (moveInput < 0)
         {
             spriteRenderer.flipX = true;
+        }
+
+        // Mengatur animasi Idle / Walk
+        if (moveInput != 0)
+        {
+            animator.SetBool("isWalking", true);
+        }
+        else
+        {
+            animator.SetBool("isWalking", false);
         }
 
         // Input lompat
