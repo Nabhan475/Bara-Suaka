@@ -1,7 +1,7 @@
-using System.Collections;
-using System.Collections.Generic;
+
 using UnityEngine;
 
+[DefaultExecutionOrder(-100)]
 public class CameraFollow : MonoBehaviour
 {
     [Header("Target")]
@@ -11,6 +11,12 @@ public class CameraFollow : MonoBehaviour
     public float smoothSpeed = 5f;
     public Vector3 offset = new Vector3(0f, 0f, -10f);
 
+    [Header("Movement Settings")]
+    public bool followX = true;
+    public bool followY = true;
+
+    private Vector3 currentVelocity;
+
     void LateUpdate()
     {
         if (player == null)
@@ -18,10 +24,22 @@ public class CameraFollow : MonoBehaviour
 
         Vector3 targetPosition = player.position + offset;
 
-        transform.position = Vector3.Lerp(
+        // Mengunci sumbu yang tidak ingin diikuti
+        if (!followX)
+            targetPosition.x = transform.position.x;
+
+        if (!followY)
+            targetPosition.y = transform.position.y;
+
+        // Mempertahankan posisi Z kamera
+        targetPosition.z = offset.z;
+
+        // Pergerakan kamera yang lebih halus
+        transform.position = Vector3.SmoothDamp(
             transform.position,
             targetPosition,
-            smoothSpeed * Time.deltaTime
+            ref currentVelocity,
+            1f / smoothSpeed
         );
     }
 }
