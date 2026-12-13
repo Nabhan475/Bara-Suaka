@@ -1,6 +1,5 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
+using System.Collections.Generic;
 
 [RequireComponent(typeof(SpriteRenderer))]
 [DefaultExecutionOrder(100)]
@@ -12,6 +11,9 @@ public class InfiniteParallax : MonoBehaviour
     [Header("Parallax Settings")]
     [Range(-1f, 2f)]
     public float parallaxFactor = 0.5f;
+
+    [Header("Flip Settings")]
+    public bool alternateFlipX = true;
 
     private Camera mainCamera;
     private SpriteRenderer originalRenderer;
@@ -26,13 +28,10 @@ public class InfiniteParallax : MonoBehaviour
         originalRenderer = GetComponent<SpriteRenderer>();
 
         if (cameraTransform == null)
-        {
             cameraTransform = Camera.main.transform;
-        }
 
         mainCamera = cameraTransform.GetComponent<Camera>();
 
-        // Pertahankan ukuran sprite yang sudah diatur di Scene
         tileWidth = originalRenderer.bounds.size.x;
 
         if (tileWidth <= 0)
@@ -52,17 +51,14 @@ public class InfiniteParallax : MonoBehaviour
         float cameraWidth =
             mainCamera.orthographicSize * 2f * mainCamera.aspect;
 
-        // Tambahkan ruang cadangan di kedua sisi kamera
         int tileCount =
             Mathf.CeilToInt(cameraWidth / tileWidth) + 2;
 
         float cameraLeft =
             cameraTransform.position.x - cameraWidth / 2f;
 
-        // Sprite pertama
         tiles.Add(transform);
 
-        // Posisi awal semua sprite
         float startX = cameraLeft - tileWidth;
 
         transform.position = new Vector3(
@@ -71,7 +67,6 @@ public class InfiniteParallax : MonoBehaviour
             transform.position.z
         );
 
-        // Buat salinan dari sprite yang sama
         for (int i = 1; i < tileCount; i++)
         {
             GameObject copy = new GameObject(
@@ -89,16 +84,15 @@ public class InfiniteParallax : MonoBehaviour
 
             renderer.sprite = originalRenderer.sprite;
             renderer.color = originalRenderer.color;
-            renderer.sharedMaterial =
-                originalRenderer.sharedMaterial;
+            renderer.sharedMaterial = originalRenderer.sharedMaterial;
+            renderer.sortingLayerID = originalRenderer.sortingLayerID;
+            renderer.sortingOrder = originalRenderer.sortingOrder;
 
-            renderer.sortingLayerID =
-                originalRenderer.sortingLayerID;
+            // Flip bergantian
+            renderer.flipX = alternateFlipX && (i % 2 == 1)
+                ? !originalRenderer.flipX
+                : originalRenderer.flipX;
 
-            renderer.sortingOrder =
-                originalRenderer.sortingOrder;
-
-            renderer.flipX = originalRenderer.flipX;
             renderer.flipY = originalRenderer.flipY;
 
             tiles.Add(copy.transform);
@@ -110,7 +104,6 @@ public class InfiniteParallax : MonoBehaviour
         Vector3 cameraMovement =
             cameraTransform.position - previousCameraPosition;
 
-        // Pergerakan parallax
         float movement =
             cameraMovement.x * (1f - parallaxFactor);
 
@@ -135,7 +128,6 @@ public class InfiniteParallax : MonoBehaviour
         float cameraRight =
             cameraTransform.position.x + cameraWidth / 2f;
 
-        // Cari tile paling kiri dan kanan
         Transform leftmost = tiles[0];
         Transform rightmost = tiles[0];
 
@@ -148,20 +140,41 @@ public class InfiniteParallax : MonoBehaviour
                 rightmost = tile;
         }
 
-        // Pindahkan tile kiri ke kanan jika sudah keluar kamera
+        // Recycling dari kiri ke kanan
         if (leftmost.position.x + tileWidth / 2f <
             cameraLeft - tileWidth)
         {
             leftmost.position =
                 rightmost.position + Vector3.right * tileWidth;
+
+            SetAlternateFlip(leftmost, rightmost);
         }
 
-        // Pindahkan tile kanan ke kiri jika sudah keluar kamera
+        // Recycling dari kanan ke kiri
         if (rightmost.position.x - tileWidth / 2f >
             cameraRight + tileWidth)
         {
             rightmost.position =
                 leftmost.position - Vector3.right * tileWidth;
+
+            SetAlternateFlip(rightmost, leftmost);
+        }
+    }
+
+    void SetAlternateFlip(Transform tile, Transform neighbor)
+    {
+        if (!alternateFlipX)
+            return;
+
+        SpriteRenderer renderer =
+            tile.GetComponent<SpriteRenderer>();
+
+        SpriteRenderer neighborRenderer =
+            neighbor.GetComponent<SpriteRenderer>();
+
+        if (renderer != null && neighborRenderer != null)
+        {
+            renderer.flipX = !neighborRenderer.flipX;
         }
     }
 }
