@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Api di pohon. Melukai player jika disentuh,
-/// padam jika terkena peluru air.
+/// padam jika terkena semprotan air.
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
 public class FireHazard : MonoBehaviour
@@ -13,7 +13,6 @@ public class FireHazard : MonoBehaviour
 
     [Header("Pemadaman")]
     [SerializeField] public int hitsToExtinguish = 1;
-    [SerializeField] public string bulletTag = "WaterBullet";
 
     [Header("Visual")]
     [SerializeField] public GameObject fireVisual;
@@ -44,18 +43,6 @@ public class FireHazard : MonoBehaviour
     {
         if (extinguished) return;
 
-        if (other.CompareTag(bulletTag))
-        {
-            Destroy(other.gameObject);
-
-            hits++;
-
-            if (hits >= hitsToExtinguish)
-                Extinguish();
-
-            return;
-        }
-
         DamagePlayer(other);
     }
 
@@ -72,6 +59,13 @@ public class FireHazard : MonoBehaviour
 
         if (player != null)
             player.TakeDamage(damage);
+    }
+
+    public void ApplyWater()
+    {
+        if (extinguished || !isActiveAndEnabled) return;
+        if (++hits >= hitsToExtinguish)
+            Extinguish();
     }
 
     private void Extinguish()

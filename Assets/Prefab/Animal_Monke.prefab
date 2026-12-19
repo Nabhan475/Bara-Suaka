@@ -133,6 +133,7 @@ GameObject:
   - component: {fileID: 4097738377040788274}
   - component: {fileID: 2239579985545462492}
   - component: {fileID: 4913383988727374568}
+  - component: {fileID: 2447594682645086130}
   m_Layer: 0
   m_Name: Animal_Monke
   m_TagString: Untagged
@@ -197,7 +198,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 1
-  m_Sprite: {fileID: 21300000, guid: ea2eb6b16b8730149a93cf7c0c38d9ec, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 980cfd27bcce0ee42ac4099d4a08a5d1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -243,8 +244,8 @@ BoxCollider2D:
   m_Offset: {x: 0.0000019073486, y: 0.00475502}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0.71428573, y: 0.8}
+    pivot: {x: 0.5, y: 0.353125}
+    oldSize: {x: 1.1851852, y: 1.1851852}
     newSize: {x: 0.5, y: 0.56}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -266,12 +267,33 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   animalName: Otan
-  portrait: {fileID: 21300000, guid: ea2eb6b16b8730149a93cf7c0c38d9ec, type: 3}
-  inventoryIcon: {fileID: 21300000, guid: ea2eb6b16b8730149a93cf7c0c38d9ec, type: 3}
+  portrait: {fileID: 21300000, guid: 980cfd27bcce0ee42ac4099d4a08a5d1, type: 3}
+  inventoryIcon: {fileID: 21300000, guid: 980cfd27bcce0ee42ac4099d4a08a5d1, type: 3}
   helpMessage: Tolong aku! Aku terjebak di sini. Tolong selamatkan aku!
   thanksMessage: Terima kasih, pemadam! Kamu menyelamatkan nyawaku!
   rescueButtonObject: {fileID: 2752203991020517642}
   rescueButton: {fileID: 8684504338483856466}
+--- !u!95 &2447594682645086130
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1805561425226440489}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: df78ba02bbc4b644bb9d49228c24da6d, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &2752203991020517642
 GameObject:
   m_ObjectHideFlags: 0
