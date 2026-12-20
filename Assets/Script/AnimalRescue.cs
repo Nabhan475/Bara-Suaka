@@ -23,6 +23,11 @@ public class AnimalRescue : MonoBehaviour
     [SerializeField] private GameObject rescueButtonObject;
     [SerializeField] private Button rescueButton;
 
+    [Header("Suara opsional")]
+    [SerializeField] private AudioSource voice;
+    [SerializeField] private AudioClip helpSound;
+    [SerializeField] private AudioClip rescuedSound;
+
     private bool rescued;
 
     private void Awake()
@@ -37,6 +42,7 @@ public class AnimalRescue : MonoBehaviour
 
         DialogueUI.Instance.ShowMessage(animalName, portrait, helpMessage);
         rescueButtonObject.SetActive(true);
+        if (voice && helpSound && !voice.isPlaying) voice.PlayOneShot(helpSound);
     }
 
     private void OnTriggerExit2D(Collider2D other)
@@ -51,6 +57,11 @@ public class AnimalRescue : MonoBehaviour
     {
         if (rescued) return;
         rescued = true;
+        if (voice && rescuedSound)
+        {
+            voice.Stop();
+            voice.PlayOneShot(rescuedSound);
+        }
 
         rescueButtonObject.SetActive(false);
         InventoryUI.Instance.AddAnimal(inventoryIcon);

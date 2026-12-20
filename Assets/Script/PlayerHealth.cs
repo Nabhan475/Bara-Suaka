@@ -9,6 +9,7 @@ using UnityEngine.UI;
 public class PlayerHealth : MonoBehaviour
 {
     public static bool IsDead { get; private set; }
+    public event System.Action Damaged;
 
     [Header("Statistik")]
     [SerializeField] private float maxHealth = 100f;
@@ -19,6 +20,7 @@ public class PlayerHealth : MonoBehaviour
     [Header("UI")]
     [SerializeField] private Slider healthBar;
     [SerializeField] private Image[] lifeIcons;             // 3 ikon hati / nyawa
+    [SerializeField] private Sprite brokenLifeSprite;
     [SerializeField] private GameObject gameOverPanel;
 
     private float currentHealth;
@@ -65,6 +67,7 @@ public class PlayerHealth : MonoBehaviour
         if (IsDead || invulnerable) return;
 
         currentHealth -= amount;
+        if (amount > 0f) Damaged?.Invoke();
 
         if (currentHealth <= 0f)
         {
@@ -97,6 +100,11 @@ public class PlayerHealth : MonoBehaviour
         StartCoroutine(InvulnerableRoutine());
     }
 
+    public void SetRespawnPoint(Vector3 position)
+    {
+        startPosition = position;
+    }
+
     private void Respawn()
     {
         transform.position = startPosition;
@@ -124,7 +132,14 @@ public class PlayerHealth : MonoBehaviour
         if (lifeIcons != null)
         {
             for (int i = 0; i < lifeIcons.Length; i++)
-                lifeIcons[i].enabled = i < currentLives;
+            {
+                Image icon = lifeIcons[i];
+                if (icon == null) continue;
+
+                bool hasLife = i < currentLives;
+                icon.overrideSprite = hasLife ? null : brokenLifeSprite;
+                icon.enabled = hasLife || brokenLifeSprite != null;
+            }
         }
     }
 

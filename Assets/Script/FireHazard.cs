@@ -19,6 +19,7 @@ public class FireHazard : MonoBehaviour
     [SerializeField] public GameObject extinguishedVisual;
     [SerializeField] public GameObject smokeEffect;
 
+    public bool IsExtinguished => extinguished;
     private int hits;
     private bool extinguished;
     private Collider2D col;
@@ -71,6 +72,7 @@ public class FireHazard : MonoBehaviour
     private void Extinguish()
     {
         extinguished = true;
+        if (InventoryUI.Instance) InventoryUI.Instance.UpdateCounter();
 
         // Matikan collider api
         col.enabled = false;

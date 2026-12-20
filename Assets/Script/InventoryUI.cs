@@ -16,6 +16,11 @@ public class InventoryUI : MonoBehaviour
     [Header("Opsional")]
     [SerializeField] private TMP_Text counterText;   // contoh: "Satwa 1/3"
 
+    [SerializeField] private FireHazard[] missionFires = new FireHazard[0];
+
+    private int ExtinguishedCount => System.Array.FindAll(missionFires, fire => fire && fire.IsExtinguished).Length;
+    public bool MissionComplete => AllRescued && ExtinguishedCount == missionFires.Length;
+
     public int RescuedCount { get; private set; }
     public int TotalAnimals => slotIcons.Length;
     public bool AllRescued => RescuedCount >= slotIcons.Length;
@@ -43,9 +48,13 @@ public class InventoryUI : MonoBehaviour
         UpdateCounter();
     }
 
-    private void UpdateCounter()
+    public void UpdateCounter()
     {
         if (counterText != null)
-            counterText.text = "Terselamatkan " + RescuedCount + "/" + slotIcons.Length;
+        {
+            counterText.text = "Satwa " + RescuedCount + "/" + slotIcons.Length;
+            if (missionFires.Length > 0)
+                counterText.text += "   Api " + ExtinguishedCount + "/" + missionFires.Length;
+        }
     }
 }

@@ -99,8 +99,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2a582d9ee4352f49a4fa6f0ef399913, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  damage: 10
-  hitsToExtinguish: 1
+  damage: 20
+  hitsToExtinguish: 2
   fireVisual: {fileID: 3413101720371684997}
   extinguishedVisual: {fileID: 8699775220689580725}
   smokeEffect: {fileID: 0}

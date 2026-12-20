@@ -28,7 +28,7 @@ RectTransform:
   m_GameObject: {fileID: 395112903704510093}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.0071344483, y: 0.0071344483, z: 0.0071344483}
+  m_LocalScale: {x: 0.010917846, y: 0.013756486, z: 0.010917846}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5978827845124446182}
@@ -67,8 +67,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 21300000, guid: 08ca16a6d1f5cf24595a769da608ede8, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -273,6 +273,9 @@ MonoBehaviour:
   thanksMessage: Terima kasih, pemadam! Kamu menyelamatkan nyawaku!
   rescueButtonObject: {fileID: 2752203991020517642}
   rescueButton: {fileID: 8684504338483856466}
+  voice: {fileID: 0}
+  helpSound: {fileID: 0}
+  rescuedSound: {fileID: 0}
 --- !u!95 &2447594682645086130
 Animator:
   serializedVersion: 5
@@ -423,14 +426,14 @@ RectTransform:
   m_GameObject: {fileID: 6866455890151411364}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.68887, y: 0.5304299, z: 0.68887}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4556083658262225806}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0.39999962}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8282389164284378564
@@ -463,8 +466,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Selamatkan
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 44d8c3c1911b77840bb518f7ff2d2dab, type: 2}
+  m_sharedMaterial: {fileID: 2777948322036306003, guid: 44d8c3c1911b77840bb518f7ff2d2dab, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
