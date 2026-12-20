@@ -1,6 +1,8 @@
 
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using UnityEngine.Video;
 using TMPro;
 using System.Collections;
 
@@ -9,6 +11,11 @@ public class MainMenu : MonoBehaviour
     [Header("Panel")]
     [SerializeField] private GameObject menuPanel;
     [SerializeField] private GameObject storyPanel;
+
+    [Header("Video Intro Opsional")]
+    [SerializeField] private GameObject introPanel;
+    [SerializeField] private VideoPlayer introVideo;
+    [SerializeField] private RawImage introImage;
 
     [Header("Teks Cerita")]
     [SerializeField] private TMP_Text storyText;
@@ -33,6 +40,8 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private string firstLevelScene = "Level1";
 
     private Coroutine typingCoroutine;
+    private Coroutine introTimeout;
+    private bool introActive;
 
     private void Start()
     {
@@ -44,6 +53,7 @@ public class MainMenu : MonoBehaviour
 
     private void ShowMenu()
     {
+        CloseIntro();
         menuPanel.SetActive(true);
         storyPanel.SetActive(false);
 
@@ -59,10 +69,118 @@ public class MainMenu : MonoBehaviour
         }
     }
 
+    private void OnEnable()
+    {
+        if (!introVideo) return;
+
+        introVideo.prepareCompleted += OnIntroPrepared;
+        introVideo.loopPointReached += OnIntroFinished;
+        introVideo.errorReceived += OnIntroError;
+    }
+
+    private void OnDisable()
+    {
+        if (introVideo)
+        {
+            introVideo.prepareCompleted -= OnIntroPrepared;
+            introVideo.loopPointReached -= OnIntroFinished;
+            introVideo.errorReceived -= OnIntroError;
+        }
+
+        CloseIntro();
+    }
+
     // Tombol Start di menu utama
     public void OnStartPressed()
     {
+        if (!menuPanel.activeSelf) return;
+
         menuPanel.SetActive(false);
+
+        if (!introPanel || !introVideo || !introImage || !introVideo.clip)
+        {
+            ShowStory();
+            return;
+        }
+
+        introActive = true;
+        introImage.enabled = false;
+        introPanel.SetActive(true);
+        introTimeout = StartCoroutine(WaitForIntro());
+        introVideo.Prepare();
+    }
+
+    public void OnSkipIntroPressed()
+    {
+        if (introActive) ShowStory();
+    }
+
+    private IEnumerator WaitForIntro()
+    {
+        yield return new WaitForSecondsRealtime(10f);
+        introTimeout = null;
+        if (introActive) ShowStory();
+    }
+
+    private void OnIntroPrepared(VideoPlayer source)
+    {
+        if (!introActive) return;
+
+        var fitter = introImage.GetComponent<AspectRatioFitter>();
+        if (fitter && source.width > 0 && source.height > 0)
+            fitter.aspectRatio = (float)source.width / source.height;
+
+        source.Play();
+    }
+
+    private void LateUpdate()
+    {
+        if (!introActive || introImage.enabled || !introVideo.isPrepared) return;
+
+        var frame = introVideo.texture;
+        if (!frame) return;
+
+        introImage.texture = frame;
+        introImage.enabled = true;
+        CancelIntroTimeout();
+    }
+
+    private void OnIntroFinished(VideoPlayer source)
+    {
+        if (introActive) ShowStory();
+    }
+
+    private void OnIntroError(VideoPlayer source, string message)
+    {
+        if (introActive) ShowStory();
+    }
+
+    private void CancelIntroTimeout()
+    {
+        if (introTimeout == null) return;
+
+        StopCoroutine(introTimeout);
+        introTimeout = null;
+    }
+
+    private void CloseIntro()
+    {
+        bool wasActive = introActive;
+        introActive = false;
+        CancelIntroTimeout();
+
+        if (wasActive && introVideo) introVideo.Stop();
+        if (introImage)
+        {
+            introImage.enabled = false;
+            introImage.texture = null;
+        }
+        if (introPanel && introPanel.activeSelf) introPanel.SetActive(false);
+    }
+
+    private void ShowStory()
+    {
+        CloseIntro();
         storyPanel.SetActive(true);
 
         // Sembunyikan tombol Mulai Misi
