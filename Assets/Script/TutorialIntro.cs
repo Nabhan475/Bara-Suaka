@@ -24,6 +24,7 @@ public class TutorialIntro : MonoBehaviour
     private IEnumerator Start()
     {
         yield return null; // tunggu 1 frame supaya DialogueUI.Instance sudah siap
-        DialogueUI.Instance.ShowLines(characterName, portrait, lines);
+        while (LevelIntroVideo.IsShowing) yield return null;
+        if (DialogueUI.Instance) DialogueUI.Instance.ShowLines(characterName, portrait, lines);
     }
 }

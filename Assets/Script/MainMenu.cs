@@ -1,4 +1,5 @@
 
+using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -11,6 +12,10 @@ public class MainMenu : MonoBehaviour
     [Header("Panel")]
     [SerializeField] private GameObject menuPanel;
     [SerializeField] private GameObject storyPanel;
+
+    [Header("Transisi Panel")]
+    [SerializeField] private CanvasGroup panelFade;
+    [SerializeField, Min(0.05f)] private float fadeDuration = 0.24f;
 
     [Header("Video Intro Opsional")]
     [SerializeField] private GameObject introPanel;
@@ -42,6 +47,8 @@ public class MainMenu : MonoBehaviour
     private Coroutine typingCoroutine;
     private Coroutine introTimeout;
     private bool introActive;
+    private Coroutine panelTransition;
+    private Action nextPanel;
 
     private void Start()
     {
@@ -88,13 +95,23 @@ public class MainMenu : MonoBehaviour
         }
 
         CloseIntro();
+
+        if (panelTransition != null) StopCoroutine(panelTransition);
+        panelTransition = null;
+        nextPanel = null;
+        HidePanelFade();
     }
 
     // Tombol Start di menu utama
     public void OnStartPressed()
     {
-        if (!menuPanel.activeSelf) return;
+        if (!menuPanel.activeSelf || panelTransition != null) return;
 
+        TransitionTo(OpenIntroOrStory);
+    }
+
+    private void OpenIntroOrStory()
+    {
         menuPanel.SetActive(false);
 
         if (!introPanel || !introVideo || !introImage || !introVideo.clip)
@@ -112,14 +129,14 @@ public class MainMenu : MonoBehaviour
 
     public void OnSkipIntroPressed()
     {
-        if (introActive) ShowStory();
+        if (introActive) TransitionTo(ShowStory);
     }
 
     private IEnumerator WaitForIntro()
     {
         yield return new WaitForSecondsRealtime(10f);
         introTimeout = null;
-        if (introActive) ShowStory();
+        if (introActive) TransitionTo(ShowStory);
     }
 
     private void OnIntroPrepared(VideoPlayer source)
@@ -135,24 +152,25 @@ public class MainMenu : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!introActive || introImage.enabled || !introVideo.isPrepared) return;
+        if (!introActive || !introVideo.isPrepared) return;
 
-        var frame = introVideo.texture;
-        if (!frame) return;
+        if (!introImage.enabled && introVideo.texture)
+        {
+            introImage.texture = introVideo.texture;
+            introImage.enabled = true;
+        }
 
-        introImage.texture = frame;
-        introImage.enabled = true;
-        CancelIntroTimeout();
+        if (introVideo.frame > 0) CancelIntroTimeout();
     }
 
     private void OnIntroFinished(VideoPlayer source)
     {
-        if (introActive) ShowStory();
+        if (introActive) TransitionTo(ShowStory);
     }
 
     private void OnIntroError(VideoPlayer source, string message)
     {
-        if (introActive) ShowStory();
+        if (introActive) TransitionTo(ShowStory);
     }
 
     private void CancelIntroTimeout()
@@ -176,6 +194,68 @@ public class MainMenu : MonoBehaviour
             introImage.texture = null;
         }
         if (introPanel && introPanel.activeSelf) introPanel.SetActive(false);
+    }
+
+    private void TransitionTo(Action showPanel)
+    {
+        if (!panelFade)
+        {
+            showPanel();
+            return;
+        }
+
+        nextPanel = showPanel;
+        if (panelTransition == null)
+            panelTransition = StartCoroutine(FadeBetweenPanels());
+    }
+
+    private IEnumerator FadeBetweenPanels()
+    {
+        panelFade.gameObject.SetActive(true);
+        panelFade.blocksRaycasts = true;
+
+        while (nextPanel != null)
+        {
+            yield return FadeOverlayTo(1f);
+
+            while (nextPanel != null)
+            {
+                Action swap = nextPanel;
+                nextPanel = null;
+                swap();
+            }
+
+            yield return FadeOverlayTo(0f);
+        }
+
+        HidePanelFade();
+        panelTransition = null;
+    }
+
+    private IEnumerator FadeOverlayTo(float target)
+    {
+        float start = panelFade.alpha;
+        float duration = Mathf.Max(0.05f, fadeDuration);
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            if (target == 0f && nextPanel != null) yield break;
+
+            elapsed += Mathf.Min(Time.unscaledDeltaTime, duration * 0.25f);
+            panelFade.alpha = Mathf.SmoothStep(start, target, elapsed / duration);
+            yield return null;
+        }
+
+        panelFade.alpha = target;
+    }
+
+    private void HidePanelFade()
+    {
+        if (!panelFade) return;
+
+        panelFade.alpha = 0f;
+        panelFade.blocksRaycasts = false;
+        panelFade.gameObject.SetActive(false);
     }
 
     private void ShowStory()
@@ -226,13 +306,13 @@ public class MainMenu : MonoBehaviour
     // Tombol Mulai Misi
     public void OnBeginMission()
     {
-        SceneManager.LoadScene(firstLevelScene);
+        if (panelTransition == null) SceneManager.LoadScene(firstLevelScene);
     }
 
     // Tombol Kembali
     public void OnBackPressed()
     {
-        ShowMenu();
+        if (panelTransition == null && !menuPanel.activeSelf) TransitionTo(ShowMenu);
     }
 
     // Tombol Exit

@@ -11,6 +11,7 @@ public class InfiniteParallax : MonoBehaviour
     [Header("Parallax Settings")]
     [Range(-1f, 2f)]
     public float parallaxFactor = 0.5f;
+    [SerializeField] private bool followCameraY;
 
     [Header("Flip Settings")]
     public bool alternateFlipX = true;
@@ -109,7 +110,7 @@ public class InfiniteParallax : MonoBehaviour
 
         foreach (Transform tile in tiles)
         {
-            tile.position += Vector3.right * movement;
+            tile.position += new Vector3(movement, followCameraY ? cameraMovement.y : 0f, 0f);
         }
 
         UpdateTiles();

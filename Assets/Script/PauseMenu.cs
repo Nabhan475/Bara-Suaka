@@ -19,6 +19,9 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private GameObject[] hudElements;
     [SerializeField] private GameObject menuButton;
     [SerializeField] private GameObject dialoguePanel;
+    [SerializeField] private GameObject inventoryBar;
+    [SerializeField] private GameObject inventoryCounter;
+    [SerializeField] private GameObject hitWarningPanel;
 
     private void Awake()
     {
@@ -36,16 +39,23 @@ public class PauseMenu : MonoBehaviour
             && !(gameOverPanel && gameOverPanel.activeInHierarchy)
             && !(levelCompletePanel && levelCompletePanel.activeInHierarchy);
 
-        bool menuVisible = visible && !(dialoguePanel && dialoguePanel.activeInHierarchy);
+        bool dialogueVisible = dialoguePanel && dialoguePanel.activeInHierarchy;
+        bool menuVisible = visible && !dialogueVisible;
         if (menuButton && menuButton.activeSelf != menuVisible)
             menuButton.SetActive(menuVisible);
 
         if (hudElements == null) return;
 
+        bool hideInventory = dialogueVisible || (hitWarningPanel && hitWarningPanel.activeSelf);
+
         foreach (GameObject element in hudElements)
         {
-            if (element && element.activeSelf != visible)
-                element.SetActive(visible);
+            if (!element) continue;
+
+            bool inventoryElement = element == inventoryBar || element == inventoryCounter;
+            bool elementVisible = visible && !(hideInventory && inventoryElement);
+            if (element.activeSelf != elementVisible)
+                element.SetActive(elementVisible);
         }
     }
 
@@ -56,6 +66,8 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
+        if (LevelIntroVideo.IsShowing) return;
+
         // Tombol ESC sebagai shortcut (butuh Active Input Handling = Old atau Both)
         if (Input.GetKeyDown(KeyCode.Escape) && !PlayerHealth.IsDead)
         {

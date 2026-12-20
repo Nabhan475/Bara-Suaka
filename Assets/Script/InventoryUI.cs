@@ -18,7 +18,8 @@ public class InventoryUI : MonoBehaviour
 
     [SerializeField] private FireHazard[] missionFires = new FireHazard[0];
 
-    private int ExtinguishedCount => System.Array.FindAll(missionFires, fire => fire && fire.IsExtinguished).Length;
+    public int TotalFires => missionFires.Length;
+    public int ExtinguishedCount => System.Array.FindAll(missionFires, fire => fire && fire.IsExtinguished).Length;
     public bool MissionComplete => AllRescued && ExtinguishedCount == missionFires.Length;
 
     public int RescuedCount { get; private set; }
