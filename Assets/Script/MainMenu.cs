@@ -114,7 +114,7 @@ public class MainMenu : MonoBehaviour
     {
         menuPanel.SetActive(false);
 
-        if (!introPanel || !introVideo || !introImage || !introVideo.clip)
+        if (!introPanel || !introImage || !LevelIntroVideo.HasSource(introVideo))
         {
             ShowStory();
             return;
@@ -124,7 +124,7 @@ public class MainMenu : MonoBehaviour
         introImage.enabled = false;
         introPanel.SetActive(true);
         introTimeout = StartCoroutine(WaitForIntro());
-        introVideo.Prepare();
+        LevelIntroVideo.PrepareVideo(introVideo);
     }
 
     public void OnSkipIntroPressed()
@@ -160,7 +160,7 @@ public class MainMenu : MonoBehaviour
             introImage.enabled = true;
         }
 
-        if (introVideo.frame > 0) CancelIntroTimeout();
+        if (introVideo.time > 0) CancelIntroTimeout();
     }
 
     private void OnIntroFinished(VideoPlayer source)

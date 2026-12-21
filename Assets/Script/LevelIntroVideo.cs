@@ -19,9 +19,25 @@ public sealed class LevelIntroVideo : MonoBehaviour
     private bool previousAudioPause;
     private float prepareDeadline;
 
+    public static bool HasSource(VideoPlayer player)
+    {
+        if (!player) return false;
+        return player.source == VideoSource.Url ? !string.IsNullOrEmpty(player.url) : player.clip != null;
+    }
+
+    public static void PrepareVideo(VideoPlayer player)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // WebGLVideoBuild menyertakan MP4 terpisah di dalam paket itch.io.
+        if (!player.url.Contains("://"))
+            player.url = Application.streamingAssetsPath + "/" + player.url;
+#endif
+        player.Prepare();
+    }
+
     private void Awake()
     {
-        if (!panel || !video || !picture || !video.clip) return;
+        if (!panel || !picture || !HasSource(video)) return;
 
         current = this;
         showing = true;
@@ -44,7 +60,7 @@ public sealed class LevelIntroVideo : MonoBehaviour
         }
 
         panel.SetActive(true);
-        if (videoAudio)
+        if (videoAudio && video.audioOutputMode != VideoAudioOutputMode.Direct)
         {
             videoAudio.ignoreListenerPause = true;
             video.audioOutputMode = VideoAudioOutputMode.AudioSource;
@@ -56,7 +72,7 @@ public sealed class LevelIntroVideo : MonoBehaviour
         video.loopPointReached += OnEnded;
         video.errorReceived += OnError;
         prepareDeadline = Time.realtimeSinceStartup + 10f;
-        video.Prepare();
+        PrepareVideo(video);
     }
 
     private void OnPrepared(VideoPlayer source)
@@ -80,7 +96,7 @@ public sealed class LevelIntroVideo : MonoBehaviour
             picture.enabled = true;
         }
 
-        if (video.frame > 0) prepareDeadline = float.PositiveInfinity;
+        if (video.time > 0) prepareDeadline = float.PositiveInfinity;
         if (prepareDeadline > 0f && Time.realtimeSinceStartup >= prepareDeadline)
             Finish();
     }

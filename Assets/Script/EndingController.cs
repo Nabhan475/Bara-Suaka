@@ -25,7 +25,7 @@ public sealed class EndingController : MonoBehaviour
         if (!string.IsNullOrWhiteSpace(anggotaTim))
             daftarNama.text = anggotaTim.Trim();
 
-        if (pemutar && (videoOutro || pemutar.clip))
+        if (pemutar && (videoOutro || LevelIntroVideo.HasSource(pemutar)))
         {
             panelKredit.SetActive(false);
             // LevelIntroVideo membaca clip saat prefab pemutar diaktifkan.
