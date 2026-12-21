@@ -18,6 +18,7 @@ public class PlayerMovement : MonoBehaviour
     private const string SprayState = "Base Layer.shoot";
     private readonly HashSet<FireHazard> watered = new HashSet<FireHazard>();
     private readonly HashSet<FireMonsterAI> wateredMonsters = new HashSet<FireMonsterAI>();
+    private MafiaBoss wateredBoss;
     private readonly List<Collider2D> targets = new List<Collider2D>();
     private readonly RaycastHit2D[] groundHits = new RaycastHit2D[8];
     private ContactFilter2D groundFilter;
@@ -90,6 +91,7 @@ public class PlayerMovement : MonoBehaviour
         waterStarted = false;
         watered.Clear();
         wateredMonsters.Clear();
+        wateredBoss = null;
         animator.Play(SprayState, 0, 0f);
         return true;
     }
@@ -145,6 +147,13 @@ public class PlayerMovement : MonoBehaviour
             var monster = target.GetComponentInParent<FireMonsterAI>();
             if (monster && wateredMonsters.Add(monster))
                 monster.ApplyWater();
+
+            var boss = target.GetComponent<MafiaBoss>();
+            if (boss && boss != wateredBoss)
+            {
+                wateredBoss = boss;
+                boss.ApplyWater();
+            }
         }
     }
 

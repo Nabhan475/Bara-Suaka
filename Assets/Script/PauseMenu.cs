@@ -78,7 +78,8 @@ public class PauseMenu : MonoBehaviour
     /// Hubungkan ke tombol "Menu" (ikon pause) di pojok layar
     public void Pause()
     {
-        if (PlayerHealth.IsDead || (LevelFinish.instance && LevelFinish.instance.IsPortalFinishActive)) return;
+        if (PlayerHealth.IsDead || (levelCompletePanel && levelCompletePanel.activeSelf)
+            || (LevelFinish.instance && LevelFinish.instance.IsPortalFinishActive)) return;
         pausePanel.SetActive(true);
         Time.timeScale = 0f;
         IsPaused = true;

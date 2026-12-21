@@ -31,6 +31,8 @@ public class DialogueUI : MonoBehaviour
     private Coroutine typingRoutine;
     private bool isTyping;
     private bool messageMode;
+    public bool IsTyping => isTyping;
+    public AnimalRescue MessageOwner { get; private set; }
 
     private void Awake()
     {
@@ -45,6 +47,7 @@ public class DialogueUI : MonoBehaviour
         if (dialogueLines == null || dialogueLines.Length == 0) return;
 
         messageMode = false;
+        MessageOwner = null;
         lines = dialogueLines;
         index = 0;
         onFinished = finished;
@@ -55,9 +58,10 @@ public class DialogueUI : MonoBehaviour
     }
 
     /// Tampilkan satu pesan tanpa tombol Lanjut (untuk satwa).
-    public void ShowMessage(string speaker, Sprite portrait, string text)
+    public void ShowMessage(string speaker, Sprite portrait, string text, AnimalRescue owner = null)
     {
         messageMode = true;
+        MessageOwner = owner;
         lines = new[] { text };
         index = 0;
         onFinished = null;
@@ -78,6 +82,7 @@ public class DialogueUI : MonoBehaviour
         if (typingRoutine != null) StopCoroutine(typingRoutine);
         isTyping = false;
         messageMode = false;
+        MessageOwner = null;
         panel.SetActive(false);
     }
 

@@ -65,7 +65,10 @@ public class FireHazard : MonoBehaviour
     public void ApplyWater()
     {
         if (extinguished || !isActiveAndEnabled) return;
-        if (++hits >= hitsToExtinguish)
+        hits++;
+        var bar = GetComponentInChildren<TargetHealthBar>();
+        if (bar) bar.ShowHealth(hitsToExtinguish - hits, hitsToExtinguish);
+        if (hits >= hitsToExtinguish)
             Extinguish();
     }
 

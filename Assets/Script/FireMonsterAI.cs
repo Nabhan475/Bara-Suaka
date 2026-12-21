@@ -36,6 +36,7 @@ public sealed class FireMonsterAI : MonoBehaviour
     [SerializeField, Min(0.1f)] private float defeatFadeDuration = 0.75f;
     [SerializeField, Min(0.1f)] private float victoryDuration = 2.7f;
     private bool defeated;
+    public event System.Action Defeated;
 
     private static readonly int ChaseParameter = Animator.StringToHash("IsChasing");
     private static readonly int AttackParameter = Animator.StringToHash("Attack");
@@ -239,12 +240,16 @@ public sealed class FireMonsterAI : MonoBehaviour
     public void ApplyWater()
     {
         if (waterHitsRemaining <= 0 || !isActiveAndEnabled) return;
-        if (--waterHitsRemaining == 0) StartCoroutine(Defeat());
+        waterHitsRemaining--;
+        var bar = GetComponentInChildren<TargetHealthBar>();
+        if (bar) bar.ShowHealth(waterHitsRemaining, waterHitsToDefeat);
+        if (waterHitsRemaining == 0) StartCoroutine(Defeat());
     }
 
     private IEnumerator Defeat()
     {
         defeated = true;
+        Defeated?.Invoke();
         attacking = false;
         ClearWarning();
         ShowVictory();

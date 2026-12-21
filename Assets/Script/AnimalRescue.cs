@@ -18,6 +18,7 @@ public class AnimalRescue : MonoBehaviour
     [SerializeField] private string helpMessage = "Tolong aku! Aku terjebak di sini. Tolong selamatkan aku!";
     [TextArea(1, 3)]
     [SerializeField] private string thanksMessage = "Terima kasih, pemadam! Kamu menyelamatkan nyawaku!";
+    [SerializeField, Min(1f)] private float readingTime = 3.5f;
 
     [Header("Tombol Selamatkan (World Space Canvas di atas satwa)")]
     [SerializeField] private GameObject rescueButtonObject;
@@ -40,7 +41,7 @@ public class AnimalRescue : MonoBehaviour
     {
         if (rescued || other.GetComponentInParent<PlayerHealth>() == null) return;
 
-        DialogueUI.Instance.ShowMessage(animalName, portrait, helpMessage);
+        DialogueUI.Instance.ShowMessage(animalName, portrait, helpMessage, this);
         rescueButtonObject.SetActive(true);
         if (voice && helpSound && !voice.isPlaying) voice.PlayOneShot(helpSound);
     }
@@ -49,7 +50,7 @@ public class AnimalRescue : MonoBehaviour
     {
         if (rescued || other.GetComponentInParent<PlayerHealth>() == null) return;
 
-        DialogueUI.Instance.HideMessage();
+        if (DialogueUI.Instance.MessageOwner == this) DialogueUI.Instance.HideMessage();
         rescueButtonObject.SetActive(false);
     }
 
@@ -64,16 +65,20 @@ public class AnimalRescue : MonoBehaviour
         }
 
         rescueButtonObject.SetActive(false);
+        DialogueUI.Instance.ShowMessage(animalName, portrait, thanksMessage, this);
         InventoryUI.Instance.AddAnimal(inventoryIcon);
-        DialogueUI.Instance.ShowMessage(animalName, portrait, thanksMessage);
 
         StartCoroutine(FinishRescue());
     }
 
     private IEnumerator FinishRescue()
     {
-        yield return new WaitForSeconds(2f);
-        DialogueUI.Instance.HideMessage();
+        var dialogue = DialogueUI.Instance;
+        while (dialogue && dialogue.MessageOwner == this && dialogue.IsTyping)
+            yield return null;
+        if (dialogue && dialogue.MessageOwner == this)
+            yield return new WaitForSeconds(readingTime);
+        if (dialogue && dialogue.MessageOwner == this) dialogue.HideMessage();
         gameObject.SetActive(false); // satwa "pergi" dengan selamat
     }
 }

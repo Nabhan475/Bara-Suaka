@@ -9,6 +9,7 @@ using TMPro;
 public class InventoryUI : MonoBehaviour
 {
     public static InventoryUI Instance { get; private set; }
+    public event System.Action MissionCompleted;
 
     [Header("Slot (isi dengan Image ikon di dalam tiap slot)")]
     [SerializeField] private Image[] slotIcons;
@@ -57,5 +58,6 @@ public class InventoryUI : MonoBehaviour
             if (missionFires.Length > 0)
                 counterText.text += "   Api " + ExtinguishedCount + "/" + missionFires.Length;
         }
+        if (MissionCompleted != null && MissionComplete) MissionCompleted.Invoke();
     }
 }
